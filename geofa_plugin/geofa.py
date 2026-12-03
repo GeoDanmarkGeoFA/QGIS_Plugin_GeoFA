@@ -500,11 +500,19 @@ class GeoFA:
             (QgsProject.instance().readProject, self.secure_project_layers),
             (QgsProject.instance().readProject, self.check_project_login),
             (QgsProject.instance().layersAdded, self.follow_html_fields),
+            (QgsProject.instance().layersRemoved, self.remove_empty_groups),
             # QGIS has no signal for one login being removed (e.g. under Indstillinger › Godkendelse),
             # so the plugin looks again whenever focus returns from another window, such as that dialog
             (QgsApplication.authManager().authDatabaseChanged, self.login_changed),
             (QGuiApplication.instance().focusWindowChanged, self.login_changed),
         ]
+
+    @staticmethod
+    def remove_empty_groups(layer_ids):
+        """A GeoFA group goes with its last layer, whether removed from the panel or the Layers panel.
+        Just after the removal rather than during it: the Layers panel removes several selected
+        layers and groups in one go, and a group must not disappear from under it halfway."""
+        QTimer.singleShot(0, loader.remove_empty_groups)
 
     @staticmethod
     def follow_html_fields(layers):

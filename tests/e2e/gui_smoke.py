@@ -168,6 +168,9 @@ def part_back_to_production():
     names = [l.name() for l in project_layers()]
     check("unticking removes the layer", not any("5609" in name for name in names), names)
     check("…and only that layer", any("5800" in name for name in names), names)
+    QApplication.processEvents()  # the plugin removes an empty group just after its last layer
+    groups = [g.name() for g in QgsProject.instance().layerTreeRoot().children()]
+    check("…and its group, now empty", groups == ["Sport, fritid og friluftsliv"], groups)
     step("municipality filter: Aarhus")
     everywhere = facility_layer().featureCount()
     plugin().settings.set_value("kommune", "0751")

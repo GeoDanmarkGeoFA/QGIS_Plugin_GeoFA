@@ -9,8 +9,8 @@ store) applies to the layers from the chosen environment; the others stay read-o
 from dataclasses import dataclass, replace
 
 from qgis.PyQt.QtXml import QDomDocument
-from qgis.core import (Qgis, QgsApplication, QgsDataSourceUri, QgsExpressionContextUtils, QgsMapLayer, QgsProject,
-                       QgsVectorLayer)
+from qgis.core import (Qgis, QgsApplication, QgsDataSourceUri, QgsExpressionContextUtils, QgsLayerTree, QgsMapLayer,
+                       QgsProject, QgsVectorLayer)
 
 from . import credentials, municipalities
 from .catalogue import RENAMED_TABLES, SYMBOLS_DIR, catalogue
@@ -164,6 +164,24 @@ def set_user_variable(username, project=None):
 def _group_node(project, name):
     root = project.layerTreeRoot()
     return root.findGroup(name) or root.insertGroup(0, name)
+
+
+def remove_empty_groups(project=None):
+    """Remove the groups GeoFA layers are put in (named after the spec's groups) that have no
+    layers left. Returns the number removed."""
+    project = project or QgsProject.instance()
+    names = {dataset.group for dataset in catalogue().datasets()}
+    empty, groups = [], [project.layerTreeRoot()]
+    while groups:
+        group = groups.pop()
+        for child in group.children():
+            if QgsLayerTree.isGroup(child):
+                groups.append(child)
+                if child.name() in names and not child.children():
+                    empty.append(child)
+    for group in empty:
+        group.parent().removeChildNode(group)
+    return len(empty)
 
 
 def add_dataset(dataset, mode, message_bar, project=None):
