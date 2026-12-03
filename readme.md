@@ -110,7 +110,7 @@ Found a bug, or have a suggestion? Open an [issue](https://github.com/GeoDanmark
 
 ## Licence
 
-GPL-2.0, see [`LICENSE`](LICENSE). The plugin was originally based on [Dataforsyningen's plugin](https://github.com/SDFIdk/Qgis-dataforsyningen) by [Klimadatastyrelsen](https://dataforsyningen.dk/) and [Septima](https://septima.dk/).
+GPL-2.0, see [`LICENSE`](LICENSE). The plugin was originally based on [Dataforsyningen's plugin](https://github.com/SDFIdk/Qgis-dataforsyningen) by [Klimadatastyrelsen](https://dataforsyningen.dk/) and [Septima](https://septima.dk/). The panel and layer-loading workflow were also inspired by [Danmarks Miljøportals datakatalog](https://github.com/danmarksmiljoeportal/datacatalog-qgis-plugin) by [Danmarks Miljøportal](https://www.miljoeportal.dk/) and [Septima](https://septima.dk/).
 
 ---
 
