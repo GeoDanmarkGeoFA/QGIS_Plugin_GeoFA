@@ -73,6 +73,8 @@ python-qgis-ltr.bat tools/fetch_sources.py --photo-layers
 python-qgis-ltr.bat tools/generate_layers.py
 ```
 
+The 6122 protection-room inspection symbol is not in GeoFA's Grafik repository. The webmap references the civil-protection SVG from Geosmeden's `svg_symboler` repository. A pinned copy from commit `a478922510213bf451dd70ae15c07bffa819b1ce` lives in [`tools/symbols/`](tools/symbols/), and the generator copies it into the plugin even when rebuilding all symbols from scratch. Source: https://github.com/Geosmeden/svg_symboler/blob/a478922510213bf451dd70ae15c07bffa819b1ce/beredskab/civilbeskyttelse_blaa-orange-ligebenet.svg.
+
 `--photo-layers` records which datasets GeoFA has in a photo-link version (schema `fkg_foto_gpx_link`), per environment: read-only layers are loaded from those, and the generator gives their photo fields a link and a *Fotos* tab.
 
 The municipality outlines for the municipality filter are built from GeoFA's own boundaries, and written straight into the plugin (`geofa_plugin/layers/municipalities.json`):

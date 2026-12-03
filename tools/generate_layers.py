@@ -62,6 +62,13 @@ XSD_TYPES = {"integer": QMetaType.Type.Int, "int": QMetaType.Type.Int, "long": Q
              "date": QMetaType.Type.QDate, "dateTime": QMetaType.Type.QDateTime, "time": QMetaType.Type.QTime,
              "boolean": QMetaType.Type.Bool}
 GRAFIK_URL = re.compile(r"github(?:usercontent)?\.com/GeoDanmarkGeoFA/Grafik/(?:refs/heads/|raw/|blob/)?main/(.+)$")
+# This web-map symbol is outside GeoFA's Grafik repo. Keep a pinned source copy
+# here, because a full regeneration removes the generated symbols directory.
+EXTERNAL_SVGS = {
+    "https://raw.githubusercontent.com/Geosmeden/svg_symboler/refs/heads/main/beredskab/"
+    "civilbeskyttelse_blaa-orange-ligebenet.svg":
+        Path(__file__).resolve().parent / "symbols" / "civilbeskyttelse_blaa-orange-ligebenet.svg",
+}
 
 
 # ---------------------------------------------------------------- fields
@@ -173,16 +180,23 @@ def number(value, default):
 
 
 def local_svg(url, symbols_dir, used):
-    """Copy a Grafik SVG into the plugin and return its local path (None if it isn't a Grafik SVG)."""
+    """Copy a supported web-map SVG into the plugin and return its local path."""
     m = GRAFIK_URL.search(url or "")
-    if not m:
+    if m:
+        source = spec.GRAFIK / m.group(1)
+    elif url in EXTERNAL_SVGS:
+        source = EXTERNAL_SVGS[url]
+        if not source.is_file():
+            raise FileNotFoundError(f"Pinned web-map symbol is missing: {source}")
+    else:
+        if url:
+            used.setdefault("missing_svgs", set()).add(url)
         return None
-    source = spec.GRAFIK / m.group(1)
     if not source.exists():
         used.setdefault("missing_svgs", set()).add(url)
         return None
-    target = symbols_dir / Path(m.group(1)).name
-    if not target.exists():
+    target = symbols_dir / source.name
+    if not target.exists() or (url in EXTERNAL_SVGS and target.read_bytes() != source.read_bytes()):
         shutil.copyfile(source, target)
     used.setdefault("svgs", set()).add(target.name)
     return str(target)

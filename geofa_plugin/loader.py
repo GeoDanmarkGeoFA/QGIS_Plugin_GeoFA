@@ -9,7 +9,7 @@ store) applies to the layers from the chosen environment; the others stay read-o
 from dataclasses import dataclass, replace
 
 from qgis.PyQt.QtXml import QDomDocument
-from qgis.core import (Qgis, QgsDataSourceUri, QgsExpressionContextUtils, QgsMapLayer, QgsProject, QgsSettings,
+from qgis.core import (Qgis, QgsApplication, QgsDataSourceUri, QgsExpressionContextUtils, QgsMapLayer, QgsProject,
                        QgsVectorLayer)
 
 from . import credentials, municipalities
@@ -140,12 +140,11 @@ def layer_name(name, mode):
 def ensure_symbol_path():
     """Add the plugin's symbol folder to QGIS's SVG search paths: the styles name their symbols
     by file name only."""
-    settings = QgsSettings()
-    paths = settings.value("svg/searchPathsForSVG", []) or []
-    if isinstance(paths, str):
-        paths = [paths]
+    # Read the active list via QGIS itself: the settings location differs in
+    # QGIS 4. setSvgPaths preserves existing paths and invalidates its cache.
+    paths = QgsApplication.svgPaths()
     if SYMBOLS_DIR not in paths:
-        settings.setValue("svg/searchPathsForSVG", list(paths) + [SYMBOLS_DIR])
+        QgsApplication.setSvgPaths(list(paths) + [SYMBOLS_DIR])
 
 
 def set_user_variable(username, project=None):
