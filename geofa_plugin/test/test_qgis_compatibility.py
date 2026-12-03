@@ -867,6 +867,44 @@ class CatalogueTests(GeoFATestCase):
         self.assertEqual(project.removed, [["prod"]])  # not the test layer, nor the one being edited
         self.assertIn("redigering", iface.pushed[0][1])
 
+    def test_only_empty_geofa_groups_are_removed(self):
+        project = QgsProject()
+        root = project.layerTreeRoot()
+        layer = QgsVectorLayer("Point?crs=EPSG:25832", "Natur-lag", "memory")
+        project.addMapLayer(layer, False)
+        root.addGroup("Natur").addLayer(layer)
+        root.addGroup("Forsyning")  # empty
+        mine = root.addGroup("Mine lag")  # the user's own, empty
+        mine.addGroup("Affald og genbrug")  # empty, moved into the user's group
+        self.assertEqual(loader.remove_empty_groups(project), 2)
+        self.assertEqual([node.name() for node in root.children()], ["Natur", "Mine lag"])
+        self.assertEqual(mine.children(), [])
+
+    def test_a_geofa_group_goes_with_its_last_layer(self):
+        project = QgsProject.instance()
+        root = project.layerTreeRoot()
+        layers = [QgsVectorLayer("Point?crs=EPSG:25832", name, "memory") for name in ("a", "b")]
+        group = root.addGroup("Natur")
+        for layer in layers:
+            project.addMapLayer(layer, False)
+            group.addLayer(layer)
+        plugin = GeoFA(FakeIface())
+        plugin.initGui()
+        try:
+            project.removeMapLayer(layers[0].id())  # unticked in the panel
+            QCoreApplication.processEvents()
+            self.assertIsNotNone(root.findGroup("Natur"))  # a layer is left
+            # The Layers panel removes the layer's node, and QGIS the layer from the project just after
+            last = layers[1].id()
+            group.removeChildNode(group.findLayer(last))
+            QCoreApplication.processEvents()
+            self.assertNotIn(last, project.mapLayers())
+            QCoreApplication.processEvents()
+            self.assertIsNone(root.findGroup("Natur"))
+        finally:
+            plugin.unload()
+            project.clear()
+
     def test_about_names_the_version_and_links(self):
         text = about.about_text(80)
         self.assertIn(about.plugin_version(), text)
