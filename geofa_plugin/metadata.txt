@@ -10,7 +10,7 @@ supportsQt6=True
 description=Gratis og let adgang til GeoFA (Geografiske Fagdata i GeoDanmark) i QGIS. <br>
 
 	Free and easy access to GeoFA (Geographical Professional Data in GeoDanmark) in QGIS.
-version=1.0.0
+version=1.0.1
 author=GeoFA
 email=support@geopartner.dk
 
@@ -59,11 +59,15 @@ repository=https://github.com/GeoDanmarkGeoFA/QGIS_Plugin_GeoFA
 # Recommended items:
 
 hasProcessingProvider=no
-changelog=2026-11-16: version 1.0.0, ny version til QGIS 3.34 og nyere, også QGIS 4
+changelog=2026-12-07: version 1.0.1, rettelser til version 1.0.0
+    - QGIS' egne SVG-mapper skrives ikke længere ind i indstillingerne for SVG-stier, og dem, version 1.0.0 skrev, fjernes igen
+    - Tilpasset plugins.qgis.org's sikkerhedsscanning. Lag fra version 1.0.0 tilbydes derfor én gang at få formularerne opdateret
+    2026-12-03: version 1.0.0, ny version til QGIS 3.34 og nyere, også QGIS 4
     - Alle 80 datasæt fra GeoFA-specifikationen, med specifikationens grupper, navne og felter og symboler som i GeoFA's webkort
     - GeoFA-panel med søgning, hvor lag tilføjes og fjernes med hak
     - Kodelisterne hentes direkte fra GeoFA; domænetabellerne lægges ikke længere ind i projektet
     - Med login ses også de objekter, der ikke er offentlige, og lagene kan redigeres; adgangskoden gemmes i QGIS' adgangskodelager
+    - Datasæt, som ens login ikke har adgang til, vises med de offentlige objekter
     - Kun objekter i én kommune, fotos og GPX-spor som links, og lag fra testmiljøet markeres med [TEST]
     - "Opdater formularer og kodelister" giver lag i ældre projekter de nye formularer
     2024-09-11: version 0.36, fix error in attribute forms, temakode

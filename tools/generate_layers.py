@@ -28,7 +28,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import geofa_spec as spec  # noqa: E402
 
 sys.path.insert(0, str(spec.REPO))
-from geofa_plugin.catalogue import form_fingerprint  # noqa: E402  (the same fingerprint the plugin checks)
 from geofa_plugin.htmlfields import HTML_FIELDS  # noqa: E402
 
 from qgis.core import (  # noqa: E402
@@ -853,7 +852,7 @@ def main():
             "style": f"styles/{d['table']}.qml", "status": d["status"],
             "spec_page": f"https://confluence.kds.dk/pages/viewpage.action?pageId={d['spec_page_id']}",
             "purpose": (props.get("formaal") or "").strip(),
-            "form_version": form_fingerprint(spec.OUT / "styles" / f"{d['table']}.qml"),
+            "form_version": spec.form_fingerprint(spec.OUT / "styles" / f"{d['table']}.qml"),
             "code_lists": result.get("code_lists") or {},
             "photo_environments": [environment for environment, tables in photo_layers()["environments"].items()
                                    if d["table"] in tables],

@@ -2,6 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 # Initialise QGIS with the same isolated profile as the other plugin tests.
 from geofa_plugin.test.test_qgis_compatibility import FakeIface  # noqa: F401
@@ -65,6 +66,20 @@ class InspectionSymbolTests(unittest.TestCase):
             ensure_symbol_path()
             self.assertIn(existing, QgsApplication.svgPaths())
             self.assertIn(str(SYMBOLS_DIR), QgsApplication.svgPaths())
+
+    def test_only_the_users_own_svg_folders_are_stored(self):
+        # QGIS lists the user's own folders (the setting) first, then its built-in ones
+        self.addCleanup(QgsApplication.setSvgPaths, QgsApplication.svgPaths())
+        built_in = QgsApplication.pkgDataPath() + "/svg/"  # spelled as QGIS lists it
+        with tempfile.TemporaryDirectory() as own:
+            QgsApplication.setSvgPaths([own, built_in, SYMBOLS_DIR])  # as version 1.0.0 left the setting
+            ensure_symbol_path()
+            self.assertEqual(QgsApplication.svgPaths()[:2], [own, SYMBOLS_DIR])
+            self.assertIn(built_in, QgsApplication.svgPaths()[2:])  # QGIS still searches its own folders
+            with mock.patch.object(QgsApplication, "setSvgPaths") as write:
+                ensure_symbol_path()  # nothing more to do the next time
+            write.assert_not_called()
+
     def test_unrecognized_svg_is_reported(self):
         with tempfile.TemporaryDirectory() as output:
             used = {}

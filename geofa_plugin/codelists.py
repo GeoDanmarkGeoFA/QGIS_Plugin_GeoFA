@@ -35,8 +35,10 @@ class Source:
     where: str = ""
 
     def query(self):
+        # GeoFA's SQL API takes a query, and runs it read-only for anonymous users. The parts come
+        # from the plugin's own catalogue (layers/catalogue.json), never from what a user types
         where = f" WHERE {self.where}" if self.where else ""
-        return f"SELECT ({self.value})::text AS v, ({self.text})::text AS t FROM {self.table}{where}"
+        return f"SELECT ({self.value})::text AS v, ({self.text})::text AS t FROM {self.table}{where}"  # nosec B608
 
     def url(self, host):
         return f"{host}{SQL_PATH}?q={urllib.parse.quote(self.query())}"

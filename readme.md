@@ -48,7 +48,7 @@ python-qgis.bat -m unittest discover -s geofa_plugin/test -t .
 python-qgis-ltr.bat -m unittest discover -s geofa_plugin/test -t .
 ```
 
-GitHub runs the offline tests on every push and pull request, in QGIS 3.44 and 4.2 ([`tests.yml`](.github/workflows/tests.yml)). Every Monday, and when started by hand under *Actions*, it also reads every layer in the catalogue from GeoFA ([`geofa-layers.yml`](.github/workflows/geofa-layers.yml)).
+GitHub runs the offline tests on every push and pull request, in QGIS 3.44 and 4.2, and the security scan of plugins.qgis.org (`tools/plugin_site_scan.py`, under *Releasing*) ([`tests.yml`](.github/workflows/tests.yml)). Every Monday, and when started by hand under *Actions*, it also reads every layer in the catalogue from GeoFA ([`geofa-layers.yml`](.github/workflows/geofa-layers.yml)).
 
 The end-to-end check installs the plugin's release files in a new QGIS profile and tries them in QGIS 3.44 and 4: adding layers, the panel, code lists, photo links, the municipality filter, the test environment, *Opdater* and closing QGIS. Meanwhile it reads every layer in the catalogue from GeoFA without a login (`tools/layers_live.py`, below). With `-Zip` it installs a built release ZIP instead.
 
@@ -102,7 +102,8 @@ Useful checks:
 4. Build the ZIP for plugins.qgis.org: `python-qgis.bat tools/build_zip.py` writes `dev/dist/GeoFA-<version>.zip`, a folder `geofa/` with the contents of `geofa_plugin/` without `test/`, `Vejledning/`, hidden files such as `.env`, and compiled Python. It checks the files for secrets first.
 5. Run the end-to-end check on the ZIP: `powershell -ExecutionPolicy Bypass -File tests\e2e\run_e2e.ps1 -Zip dev\dist\GeoFA-<version>.zip`
 6. Check the whole history for secrets: `python tools/secret_scan.py` (in OSGeo4W's shell, where git isn't on the PATH, add `--git "C:\Program Files\Git\cmd\git.exe"`).
-7. Upload the ZIP at [plugins.qgis.org](https://plugins.qgis.org/) and tag the release commit (`v<version>`).
+7. Check that the *Security scan* job passed on GitHub. plugins.qgis.org scans every upload with Bandit and detect-secrets, and blocks a version on critical findings, e.g. a string assigned to a name with *password* in it. The job runs the same tools on the release files and fails on any finding. To run it locally, in plain Python: `pip install bandit detect-secrets`, then `python tools/plugin_site_scan.py`. A finding that is safe gets `# nosec <test id>` and a comment saying why. Don't add `.bandit` or `.secrets.baseline` files: the ZIP leaves out hidden files, and plugins.qgis.org flags them.
+8. Upload the ZIP at [plugins.qgis.org](https://plugins.qgis.org/) and tag the release commit (`v<version>`).
 
 ## Bugs and suggestions
 
