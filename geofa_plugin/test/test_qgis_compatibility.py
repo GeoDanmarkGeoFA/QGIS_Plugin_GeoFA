@@ -44,7 +44,7 @@ from geofa_plugin.catalogue import Catalogue, catalogue
 from geofa_plugin.config import Settings
 from geofa_plugin.geofa import GeoFA
 from geofa_plugin.panel import LOGIN_ICON, ROLE_GROUP, ROLE_TABLE, GeoFAPanel
-from geofa_plugin.settings_window import ICON, PASSWORD_SAVED_PLACEHOLDER, SettingsDialog, SettingsForm
+from geofa_plugin.settings_window import ICON, STORED_HINT, SettingsDialog, SettingsForm
 
 
 def _reset_plugin_settings():
@@ -230,9 +230,9 @@ class CredentialTests(GeoFATestCase):
         self.assertFalse(credentials.has_login())
 
     def test_old_plain_text_password_is_moved_into_store(self):
-        QSettings().setValue(credentials.LEGACY_PASSWORD_KEY, "gammel")
+        QSettings().setValue(credentials.LEGACY_LOGIN_SETTING, "gammel")
         self.assertTrue(credentials.ensure_login("kom999"))
-        self.assertEqual(QSettings().value(credentials.LEGACY_PASSWORD_KEY, ""), "")
+        self.assertEqual(QSettings().value(credentials.LEGACY_LOGIN_SETTING, ""), "")
         self.assertEqual(self.stored(), ("Basic", "kom999@fkg", "gammel"))
 
     def test_settings_window_stores_the_login_and_applies_it(self):
@@ -362,12 +362,12 @@ class CredentialTests(GeoFATestCase):
         page.check_box_wfst.setChecked(True)
         page.apply()
         self.assertEqual(self.stored(), ("Basic", "kom999@fkg", "hemmelig"))
-        self.assertEqual(QSettings().value(credentials.LEGACY_PASSWORD_KEY, ""), "")
+        self.assertEqual(QSettings().value(credentials.LEGACY_LOGIN_SETTING, ""), "")
         self.assertTrue(settings.value("wfst"))
         # The saved password is never shown again, but WFS-T stays available
         reopened = SettingsForm(settings)
         self.assertEqual(reopened.password_edit.text(), "")
-        self.assertEqual(reopened.password_edit.placeholderText(), PASSWORD_SAVED_PLACEHOLDER)
+        self.assertEqual(reopened.password_edit.placeholderText(), STORED_HINT)
         self.assertTrue(reopened.check_box_wfst.isEnabled())
 
     def _create_wfst_layer(self):
@@ -1109,7 +1109,7 @@ class CodeListTests(GeoFATestCase):
     def test_styles_hold_no_code_lists_and_the_catalogue_says_where_they_are(self):
         dataset = catalogue().get("t_5800_fac_pkt")
         self.assertIn(("facil_ty_k", FACILITET, True), dataset.code_lists)
-        self.assertEqual(len(dataset.form_version), 12)
+        self.assertRegex(dataset.form_version, r"^sha256:[0-9a-f]{12}$")
         layer = _facility_layer()
         layer.loadNamedStyle(dataset.style_path)
         self.assertEqual(self.widget(layer, "facil_ty_k")[0], "TextEdit")

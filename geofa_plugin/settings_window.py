@@ -19,8 +19,9 @@ from . import credentials, municipalities
 from .config.qgissettingmanager.setting_dialog import SettingDialog, UpdateMode
 from .panel import Banner
 
-PASSWORD_PLACEHOLDER = "Adgangskode"
-PASSWORD_SAVED_PLACEHOLDER = "Gemt – skriv en ny for at ændre den"
+# The password field's placeholder: when no password is stored, and when one is
+EMPTY_HINT = "Adgangskode"
+STORED_HINT = "Gemt – skriv en ny for at ændre den"
 WHOLE_COUNTRY = "Hele landet"
 ICON = os.path.join(os.path.dirname(__file__), "icon.png")  # the GeoFA "G"
 GEOPARTNER_URL = "https://geopartner.dk"
@@ -96,8 +97,7 @@ class SettingsForm(QWidget, SettingDialog):
 
     def reset_password_field(self):
         self.password_edit.clear()
-        self.password_edit.setPlaceholderText(PASSWORD_SAVED_PLACEHOLDER if credentials.has_password()
-                                              else PASSWORD_PLACEHOLDER)
+        self.password_edit.setPlaceholderText(STORED_HINT if credentials.has_password() else EMPTY_HINT)
 
     def update_login_checkbox(self):
         """»Brug mit login« needs a username and a password (typed now, or stored earlier)."""

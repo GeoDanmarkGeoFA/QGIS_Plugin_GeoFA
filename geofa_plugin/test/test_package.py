@@ -21,9 +21,10 @@ from qgis.core import (QgsExpression, QgsExpressionContext, QgsFeature, QgsField
 from qgis.PyQt.QtCore import QMetaType
 
 from geofa_plugin import htmlfields
-from geofa_plugin.catalogue import SYMBOLS_DIR, Catalogue, form_fingerprint
+from geofa_plugin.catalogue import SYMBOLS_DIR, Catalogue
 # The release ZIP's files and its secret check
 from tools.build_zip import problems, release_files
+from tools.geofa_spec import form_fingerprint
 
 PLUGIN = Path(__file__).resolve().parents[1]
 

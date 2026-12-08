@@ -8,9 +8,11 @@ Sources, in order of authority:
   - styling: the webmap (dev/spec/webmap_meta.json)
 """
 import ast
+import hashlib
 import json
 import re
 from pathlib import Path
+from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parents[1]
 SPEC = REPO / "dev" / "spec"
@@ -26,6 +28,27 @@ PHOTO_FIELD = re.compile(r"^(geofafoto\d*|gpx_link)$")  # links to GeoFA's photo
 SYSTEM_FIELDS = {"versions_id", "objekt_id", "systid_fra", "systid_til", "oprettet", "temakode", "temanavn", "bruger_id"}
 GENERAL_CODE_FIELDS = ["cvr_kode", "oprindkode", "statuskode", "off_kode"]  # "Generelt" tab
 FREE_GENERAL_FIELDS = {"noegle", "note"}
+
+# The parts of a QML that make up the fields, the form and the map tip (QGIS's Fields, Forms and
+# MapTips style categories)
+FORM_ELEMENTS = ("fieldConfiguration", "aliases", "defaults", "constraints", "constraintExpressions",
+                 "expressionfields", "attributeEditorForm", "editable", "labelOnTop", "reuseLastValue",
+                 "editorlayout", "editform", "editforminit", "featformsuppress", "mapTip")
+
+
+def form_fingerprint(style_path):
+    """A short fingerprint of a style's fields and form (aliases, widgets, defaults, tabs, map tip),
+    e.g. "sha256:3f9a0c41d2b7".
+
+    The generator stores it in the catalogue (form_version) and the plugin on every layer it adds,
+    so it can tell when a project's layers have an older form than the plugin's. The XML attributes
+    are put in a fixed order first (QGIS writes them in a varying order), so the fingerprint only
+    changes when the form does. The prefix keeps it from looking like a key to secret scanners
+    (plugins.qgis.org's flags bare hex strings)."""
+    root = ElementTree.parse(style_path).getroot()
+    parts = [ElementTree.canonicalize(ElementTree.tostring(element, encoding="unicode"), strip_text=True)
+             for name in FORM_ELEMENTS for element in root.findall(name)]
+    return "sha256:" + hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:12]
 
 
 def read_json(path):

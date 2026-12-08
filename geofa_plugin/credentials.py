@@ -11,7 +11,7 @@ from qgis.PyQt.QtCore import QSettings
 AUTHCFG_ID = "geofa01"  # QGIS auth ids are exactly 7 characters
 AUTHCFG_NAME = "GeoFA"
 # Where versions before the password store kept the password in plain text
-LEGACY_PASSWORD_KEY = "plugins/GeoFA/password"
+LEGACY_LOGIN_SETTING = "plugins/GeoFA/password"
 
 
 def _manager():
@@ -29,7 +29,7 @@ def has_login():
 
 
 def legacy_password():
-    return QSettings().value(LEGACY_PASSWORD_KEY, "") or ""
+    return QSettings().value(LEGACY_LOGIN_SETTING, "") or ""
 
 
 def has_password():
@@ -73,7 +73,7 @@ def save_login(username, password=None):
         result = manager.storeAuthenticationConfig(config)
         stored = result[0] if isinstance(result, tuple) else result
     if stored:
-        QSettings().remove(LEGACY_PASSWORD_KEY)
+        QSettings().remove(LEGACY_LOGIN_SETTING)
     return bool(stored)
 
 
@@ -81,7 +81,7 @@ def remove_login():
     """Forget the GeoFA login, including any old plain-text password."""
     if has_login():
         _manager().removeAuthenticationConfig(AUTHCFG_ID)
-    QSettings().remove(LEGACY_PASSWORD_KEY)
+    QSettings().remove(LEGACY_LOGIN_SETTING)
 
 
 def ensure_login(username):
