@@ -80,6 +80,16 @@ class InspectionSymbolTests(unittest.TestCase):
                 ensure_symbol_path()  # nothing more to do the next time
             write.assert_not_called()
 
+    def test_older_symbol_folders_of_the_plugin_are_removed(self):
+        self.addCleanup(QgsApplication.setSvgPaths, QgsApplication.svgPaths())
+        old = (Path(SYMBOLS_DIR).parents[1] / "geofa_symboler").as_posix()  # 0.36's, spelled differently
+        with tempfile.TemporaryDirectory() as own:
+            for setting in ([own, old, SYMBOLS_DIR], [own, SYMBOLS_DIR, old]):
+                QgsApplication.setSvgPaths(setting)
+                ensure_symbol_path()
+                self.assertEqual(QgsApplication.svgPaths()[:2], [own, SYMBOLS_DIR], setting)
+                self.assertNotIn(old, QgsApplication.svgPaths(), setting)
+
     def test_unrecognized_svg_is_reported(self):
         with tempfile.TemporaryDirectory() as output:
             used = {}

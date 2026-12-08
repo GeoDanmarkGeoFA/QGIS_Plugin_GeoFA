@@ -144,13 +144,17 @@ def ensure_symbol_path():
 
     Only the user's own folders (Options › System › SVG paths) are a setting. QGIS lists them
     first and then its built-in folders, which version 1.0.0 also wrote into the setting, so
-    they're taken out of it again. setSvgPaths writes the setting and refreshes QGIS's list."""
+    they're taken out of it again, as are the plugin's older symbol folders (0.36's geofa_symboler).
+    setSvgPaths writes the setting and refreshes QGIS's list."""
     listed = QgsApplication.svgPaths()
     built_in = {_folder(QgsApplication.pkgDataPath() + "/svg"), _folder(QgsApplication.qgisSettingsDirPath() + "svg")}
-    paths = [path for path in listed if _folder(path) not in built_in]
-    if _folder(SYMBOLS_DIR) not in map(_folder, paths):
+    plugin, symbols = _folder(os.path.dirname(__file__)), _folder(SYMBOLS_DIR)
+    old = [path for path in listed if _folder(path).startswith(plugin + os.sep) and _folder(path) != symbols]
+    paths = [path for path in listed if _folder(path) not in built_in and path not in old]
+    if symbols not in map(_folder, paths):
         paths.append(SYMBOLS_DIR)
-    if listed[:len(paths)] != paths:  # ours is missing, or a built-in folder comes before the user's own
+    # An old folder of ours is there, ours is missing, or a built-in folder comes before the user's own
+    if old or listed[:len(paths)] != paths:
         QgsApplication.setSvgPaths(paths)
 
 
